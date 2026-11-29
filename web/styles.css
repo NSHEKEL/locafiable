@@ -240,3 +240,4 @@ nav.bn .dot{top:4px;right:calc(50% - 26px)}
   #to{bottom:28px}
 }
 body.kb nav.bn{display:none}
+.busy{opacity:.6;pointer-events:none;position:relative}

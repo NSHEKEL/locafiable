@@ -1,0 +1,6 @@
+.venv
+android
+web
+tests
+tools_icon.py
+*.apk

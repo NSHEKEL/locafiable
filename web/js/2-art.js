@@ -22,7 +22,7 @@ const TER=[
 (h)=>`${ground('#89B070')}${[40,90,300,350].map((x,i)=>`<circle cx="${x}" cy="${180-i%2*10}" r="${30+i%2*8}" fill="#3F8A55"/><rect x="${x-4}" y="190" width="8" height="20" fill="#7A5634"/>`).join('')}<path d="M130 230h150" stroke="#8B6B3A" stroke-width="2" stroke-dasharray="6 5"/>`,
 (h)=>`<rect width="400" height="260" fill="#F6C28B"/><circle cx="200" cy="170" r="60" fill="#FFE1A8"/><path d="M0 190c80-20 160-20 400 0v70H0z" fill="#9C7A4E"/>${palm(80,200,1.1)}${palm(320,205,.9)}`];
 function art(l,i=0){
-  if(l.photos&&l.photos.length) return `<img class="ph" src="${l.photos[i%l.photos.length]}" alt="Photo ${i+1} – ${esc(l.t)}" loading="lazy">`;
+  if(l.photos&&l.photos.length) return `<img class="ph" src="${purl(l.photos[i%l.photos.length])}" alt="Photo ${i+1} – ${esc(l.t)}" loading="lazy">`;
   const g=++GID,h=l.hue||200;let body;
   if(l.k==='terrain') body=sky(h,g)+TER[i%5](h);
   else if(i===0) body=sky(h,g)+FAC[l.k==='vente'?'villa':l.k==='colo'?'res':(l.r||1)<=1?'studio':'house'](h);

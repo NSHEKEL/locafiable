@@ -5,3 +5,5 @@ android/local.properties
 android/build.log
 web/dist/
 *.apk
+.venv/
+.vercel
