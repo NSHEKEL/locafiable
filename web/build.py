@@ -1,0 +1,12 @@
+import glob, os, shutil
+here = os.path.dirname(os.path.abspath(__file__))
+src = open(os.path.join(here, "index.src.html"), encoding="utf-8").read()
+css = open(os.path.join(here, "styles.css"), encoding="utf-8").read()
+js = "\n".join(open(f, encoding="utf-8").read() for f in sorted(glob.glob(os.path.join(here, "js", "*.js"))))
+out = src.replace("/*CSS*/", css).replace("/*JS*/", js)
+os.makedirs(os.path.join(here, "dist"), exist_ok=True)
+open(os.path.join(here, "dist", "index.html"), "w", encoding="utf-8").write(out)
+assets = os.path.join(here, "..", "android", "app", "src", "main", "assets", "www")
+os.makedirs(assets, exist_ok=True)
+shutil.copy(os.path.join(here, "dist", "index.html"), os.path.join(assets, "index.html"))
+print("built", len(out), "bytes")
