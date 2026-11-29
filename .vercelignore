@@ -4,3 +4,4 @@ web
 tests
 tools_icon.py
 *.apk
+.env.local
