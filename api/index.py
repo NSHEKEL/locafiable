@@ -236,6 +236,15 @@ def change_pw(b: dict, u=Depends(user)):
     return {"ok": True}
 
 
+@app.delete("/api/me")
+def delete_me(b: dict, u=Depends(user)):
+    if not check_pw(b.get("password") or "", u["pw"]):
+        raise HTTPException(400, "Mot de passe incorrect.")
+    with db() as conn:
+        q(conn, "DELETE FROM lf.users WHERE id=%s", (u["id"],))
+    return {"ok": True}
+
+
 # ---------- listings ----------
 LSQL = """SELECT l.*, u.name o_name, u.kind o_kind, u.badges o_badges, u.phone o_phone, extract(year from u.created_at)::int o_since,
   COALESCE((SELECT json_agg(p.id ORDER BY p.pos) FROM lf.photos p WHERE p.listing_id=l.id AND NOT p.msg),'[]') photo_ids
@@ -758,6 +767,36 @@ def home():
     if os.path.exists(INDEX):
         return Response(open(INDEX, "rb").read(), media_type="text/html; charset=utf-8", headers={"Cache-Control": "no-cache"})
     return {"app": "LocaFiable API"}
+
+
+PAGE = """<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{t} – LocaFiable</title><style>body{{font:16px/1.6 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:24px;color:#0B2E4F}}h1{{font-size:26px}}h2{{font-size:19px;margin-top:28px}}</style></head>
+<body><h1>{t}</h1>{b}<p style="margin-top:32px;color:#667">LocaFiable – Abidjan, Côte d'Ivoire</p></body></html>"""
+
+PRIVACY = """<p>Dernière mise à jour : 30 novembre 2026.</p>
+<h2>Données collectées</h2><p>Lors de la création d'un compte : nom, numéro de téléphone, ville et, si vous l'indiquez, adresse e-mail. Votre mot de passe est stocké sous forme chiffrée (hachage) et n'est jamais lisible.
+Lorsque vous utilisez l'application : annonces et photos publiées, favoris, messages et photos envoyés, demandes de visite, signalements et notifications.</p>
+<h2>Utilisation</h2><p>Ces données servent uniquement au fonctionnement du service : afficher vos annonces, mettre en relation locataires, acheteurs et annonceurs, modérer les contenus et lutter contre la fraude.
+Votre numéro de téléphone n'est montré qu'aux utilisateurs connectés qui consultent l'une de vos annonces. Aucune donnée n'est vendue ni utilisée à des fins publicitaires.</p>
+<h2>Hébergement et sécurité</h2><p>Les données sont hébergées chez Vercel (serveur) et Neon (base de données PostgreSQL). Les échanges sont chiffrés (HTTPS).</p>
+<h2>Conservation et suppression</h2><p>Les données sont conservées tant que votre compte existe. Vous pouvez supprimer votre compte à tout moment dans l'application : Profil › Paramètres › Supprimer mon compte.
+Toutes vos données (annonces, photos, favoris, messages, visites, notifications) sont alors effacées définitivement. <a href="/suppression-compte">Autres moyens de demander la suppression</a>.</p>
+<h2>Vos droits</h2><p>Vous pouvez consulter et corriger vos informations dans Profil › Modifier mon profil, ou contacter l'équipe via Aide et sécurité dans l'application.</p>"""
+
+DELETION = """<p>Pour supprimer votre compte LocaFiable et toutes les données associées :</p>
+<ol><li>Ouvrez l'application LocaFiable et connectez-vous.</li><li>Allez dans <b>Profil › Paramètres</b>.</li><li>Touchez <b>Supprimer mon compte</b> et confirmez avec votre mot de passe.</li></ol>
+<p>Sont supprimés immédiatement et définitivement : votre profil, vos annonces et leurs photos, vos favoris, conversations, demandes de visite et notifications. Aucune donnée n'est conservée après suppression.</p>
+<p>Si vous n'avez plus accès à l'application, écrivez à l'équipe LocaFiable depuis la rubrique « Aide et sécurité » ou contactez l'administrateur en indiquant le numéro de téléphone du compte : la suppression est effectuée sous 30 jours.</p>"""
+
+
+@app.get("/confidentialite", include_in_schema=False)
+def privacy_page():
+    return Response(PAGE.format(t="Politique de confidentialité", b=PRIVACY), media_type="text/html; charset=utf-8")
+
+
+@app.get("/suppression-compte", include_in_schema=False)
+def deletion_page():
+    return Response(PAGE.format(t="Suppression de compte", b=DELETION), media_type="text/html; charset=utf-8")
 
 
 @app.get("/api/health")
