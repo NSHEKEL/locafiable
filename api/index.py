@@ -185,7 +185,7 @@ def register(b: dict):
             raise HTTPException(409, "Un compte existe déjà avec ce numéro.")
         first = q(conn, "SELECT count(*) n FROM lf.users WHERE pw IS NOT NULL", one=True)["n"] == 0
         admins = [re.sub(r"\D", "", x) for x in os.environ.get("LF_ADMIN_PHONES", "").split(",") if x.strip()]
-        role = "admin" if first or phone in admins else "user"
+        role = "admin" if phone in admins or (first and not admins) else "user"
         u = q(conn, "INSERT INTO lf.users(phone,name,pw,role) VALUES(%s,%s,%s,%s) RETURNING *", (phone, name, hash_pw(pw), role), one=True)
         notify(conn, u["id"], "Bienvenue sur LocaFiable", "Ne payez jamais avant d'avoir visité le bien.", "warn")
     return {"token": make_token(u["id"]), "user": pub_user(u)}
